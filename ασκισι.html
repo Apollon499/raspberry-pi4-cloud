@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Πλήρης Τεκμηρίωση Nextcloud - Andreas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3, h4 {
+      color: #2c3e50;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 5px;
+      margin-top: 30px;
+    }
+    h1 { text-align: center; font-size: 2.2em; }
+    .section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; }
+    pre, code { 
+      background: #f4f4f4; 
+      padding: 8px; 
+      border-radius: 5px; 
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+    }
+    .error { background: #ffebee; border-left: 4px solid #f44336; padding: 12px; margin: 15px 0; }
+    .fix { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px; margin: 15px 0; }
+    .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px; margin: 15px 0; }
+    ul, ol { margin: 10px 0; }
+    li { margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { padding: 10px; text-align: left; border: 1px solid #ddd; }
+    th { background-color: #f5f5f5; }
+    .signature { margin-top: 40px; font-style: italic; text-align: right; color: #555; }
+  </style>
+</head>
+<body>
+
+<h1>🔧 Πλήρης Τεκμηρίωση Εγκατάστασης Nextcloud</h1>
+<p><strong>Όνομα:</strong> Andreas<br>
+<strong>Ημερομηνία:</strong> 14 Ιανουαρίου 2026</p>
+
+<div class="section">
+  <h2>📁 1. Αρχείο Apache: <code>000-default.conf</code></h2>
+  <p>Αυτό είναι το τελικό αρχείο ρύθμισης του Apache που χρησιμοποιήθηκε για να λειτουργεί το Nextcloud με HTTPS.</p>
+
+  <pre>
+&lt;VirtualHost *:80&gt;
+  ServerName 192.168.2.46
+  Redirect permanent / https://192.168.2.46/
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost *:443&gt;
+  DocumentRoot /var/www/html
+
+  SSLEngine on
+  SSLCertificateFile /etc/apache2/ssl/nextcloud.crt
+  SSLCertificateKeyFile /etc/apache2/ssl/nextcloud.key
+
+  &lt;Directory /var/www/html/&gt;
+    Require all granted
+    AllowOverride All
+    Options FollowSymLinks MultiViews
+    &lt;IfModule mod_dav.c&gt;
+      Dav off
+    &lt;/IfModule&gt;
+  &lt;/Directory&gt;
+
+  ErrorLog ${APACHE_LOG_DIR}/error.log
+  CustomLog ${APACHE_LOG_DIR}/access.log combined
+&lt;/VirtualHost&gt;
+  </pre>
+
+  <h3>🔍 Εξήγηση Εντολών:</h3>
+  <ul>
+    <li><code>&lt;VirtualHost *:80&gt;</code>: Ρυθμίζει τον server για HTTP (port 80).</li>
+    <li><code>Redirect permanent / https://...</code>: Ανακατευθύνει όλες τις HTTP αιτήσεις σε HTTPS.</li>
+    <li><code>&lt;VirtualHost *:443&gt;</code>: Ρυθμίζει τον server για HTTPS (port 443).</li>
+    <li><code>SSLEngine on</code>: Ενεργοποιεί την υποστήριξη SSL/TLS.</li>
+    <li><code>SSLCertificateFile</code> και <code>SSLCertificateKeyFile</code>: Καθορίζουν το δημόσιο πιστοποιητικό και το ιδιωτικό κλειδί.</li>
+    <li><code>DocumentRoot /var/www/html</code>: Ο φάκελος όπου βρίσκονται τα αρχεία του Nextcloud.</li>
+    <li><code>AllowOverride All</code>: Επιτρέπει στο Nextcloud να χρησιμοποιεί το <code>.htaccess</code> για URL rewriting.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h2>⚙️ 2. Αρχείο PHP: <code>php.ini</code> (Σημαντικές Ρυθμίσεις)</h2>
+  <p>Το αρχείο <code>php.ini</code> βρίσκεται συνήθως σε: <code>/etc/php/8.1/apache2/php.ini</code> (η έκδοση PHP μπορεί να διαφέρει).</p>
+
+  <h3>Κρίσιμες Ρυθμίσεις για το Nextcloud:</h3>
+  <pre>
+memory_limit = 512M
+upload_max_filesize = 10G
+post_max_size = 10G
+max_execution_time = 3600
+date.timezone = Europe/Athens
+  </pre>
+
+  <h3>🔍 Εξήγηση:</h3>
+  <ul>
+    <li><code>memory_limit</code>: Αυξάνει τη μνήμη για μεγάλες λειτουργίες (π.χ. αναζήτηση, επεξεργασία).</li>
+    <li><code>upload_max_filesize</code> και <code>post_max_size</code>: Επιτρέπουν ανεβάσματα μεγάλων αρχείων (έως 10GB).</li>
+    <li><code>max_execution_time</code>: Επεκτείνει το χρόνο εκτέλεσης για μεγάλες διεργασίες.</li>
+    <li><code>date.timezone</code>: Ορίζει τη ζώνη ώρας για σωστή καταγραφή χρόνου.</li>
+  </ul>
+
+  <p>Μετά την αλλαγή, επανεκκινήστε το Apache:</p>
+  <pre>sudo systemctl restart apache2</pre>
+</div>
+
+<div class="section">
+  <h2>🗄️ 3. Βάση Δεδομένων: MySQL</h2>
+  <p>Χρησιμοποιήθηκε η <strong>MySQL</strong> ως βάση δεδομένων για το Nextcloud.</p>
+
+  <h3>Εντολές Δημιουργίας Βάσης:</h3>
+  <pre>
+sudo mysql -u root
+  </pre>
+  <p>Μέσα στη MySQL:</p>
+  <pre>
+CREATE DATABASE nextcloud;
+CREATE USER 'nextclouduser'@'localhost' IDENTIFIED BY 'strongpassword';
+GRANT ALL PRIVILEGES ON nextcloud.* TO 'nextclouduser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+  </pre>
+
+  <h3>🔍 Εξήγηση:</h3>
+  <ul>
+    <li><code>CREATE DATABASE nextcloud;</code>: Δημιουργεί νέα βάση με όνομα "nextcloud".</li>
+    <li><code>CREATE USER ...</code>: Δημιουργεί νέο χρήστη με κωδικό.</li>
+    <li><code>GRANT ALL PRIVILEGES ...</code>: Δίνει πλήρη πρόσβαση στη βάση.</li>
+    <li><code>FLUSH PRIVILEGES;</code>: Ενημερώνει τα δικαιώματα άμεσα.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h2>🐞 4. Σφάλματα και Λύσεις</h2>
+
+  <div class="error">
+    <h3>🔴 Σφάλμα 1: "Accessing Nextcloud over HTTP"</h3>
+    <p><strong>Περιγραφή:</strong> Το Nextcloud δεν επιτρέπει λειτουργία μέσω HTTP — απαιτεί HTTPS.</p>
+  </div>
+
+  <div class="fix">
+    <h3>✅ Λύση: Δημιουργία Self-Signed SSL Πιστοποιητικού</h3>
+    <pre>
+sudo mkdir -p /etc/apache2/ssl
+sudo openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+    -keyout /etc/apache2/ssl/nextcloud.key \
+    -out /etc/apache2/ssl/nextcloud.crt \
+    -subj "/CN=192.168.2.46"
+    </pre>
+    <p><strong>Εξήγηση εντολών:</strong></p>
+    <ul>
+      <li><code>mkdir -p</code>: Δημιουργεί τον φάκελο για τα SSL αρχεία.</li>
+      <li><code>openssl req -x509</code>: Δημιουργεί self-signed πιστοποιητικό.</li>
+      <li><code>-nodes</code>: Δεν κρυπτογραφεί το κλειδί (για ευκολία σε τοπικό server).</li>
+      <li><code>-days 3650</code>: Ισχύει για 10 χρόνια.</li>
+      <li><code>-subj "/CN=192.168.2.46"</code>: Ορίζει το IP ως Common Name (χωρίς prompt).</li>
+    </ul>
+  </div>
+
+  <div class="error">
+    <h3>🔴 Σφάλμα 2: "404 Not Found" μετά τη ρύθμιση HTTPS</h3>
+    <p><strong>Περιγραφή:</strong> Το Nextcloud δεν φορτωνόταν — εμφανιζόταν σελίδα 404.</p>
+  </div>
+
+  <div class="fix">
+    <h3>✅ Λύση: Διόρθωση του <code>DocumentRoot</code></h3>
+    <p>Το Nextcloud ήταν εγκατεστημένο άμεσα στο <code>/var/www/html</code>, όχι σε υποφάκελο.</p>
+    <p>Λανθασμένο:</p>
+    <pre>DocumentRoot /var/www/html/nextcloud</pre>
+    <p>Σωστό:</p>
+    <pre>DocumentRoot /var/www/html</pre>
+    <p>Επίσης, ο φάκελος στο <code>&lt;Directory&gt;</code> πρέπει να ταιριάζει.</p>
+  </div>
+
+  <div class="error">
+    <h3>🔴 Σφάλμα 3: "Invalid command 'SSLEngine'"</h3>
+    <p><strong>Περιγραφή:</strong> Το Apache δεν αναγνώριζε την εντολή <code>SSLEngine</code>.</p>
+  </div>
+
+  <div class="fix">
+    <h3>✅ Λύση: Ενεργοποίηση του SSL Module</h3>
+    <pre>
+sudo a2enmod ssl
+sudo systemctl restart apache2
+    </pre>
+    <p><strong>Εξήγηση:</strong></p>
+    <ul>
+      <li><code>a2enmod ssl</code>: Ενεργοποιεί το module <code>mod_ssl</code> που παρέχει υποστήριξη SSL.</li>
+      <li>Χωρίς αυτό, οι εντολές <code>SSLEngine</code>, <code>SSLCertificateFile</code> κ.λπ. δεν λειτουργούν.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <h3>💡 Σημείωση για το "Not Secure" στο Browser</h3>
+    <p>Το self-signed πιστοποιητικό δεν είναι εμπιστευόμενο από browsers. Αυτό είναι φυσιολογικό για τοπική χρήση. Πατήστε:</p>
+    <ul>
+      <li><strong>Firefox:</strong> "Advanced" → "Accept the Risk and Continue"</li>
+      <li><strong>Chrome:</strong> "Advanced" → "Proceed anyway"</li>
+    </ul>
+    <p>Μετά την αποδοχή, το Nextcloud λειτουργεί κανονικά με HTTPS.</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🧪 5. Έλεγχος Σύνταξης και Επανεκκίνηση</h2>
+  <p>Πριν επανεκκινήσετε το Apache, πάντα ελέγχετε τη σύνταξη:</p>
+  <pre>sudo apache2ctl configtest</pre>
+  <p>Αν δείτε <code>Syntax OK</code>, τότε επανεκκινήστε:</p>
+  <pre>sudo systemctl restart apache2</pre>
+</div>
+
+<div class="section">
+  <h2>✅ 6. Τελικό Αποτέλεσμα</h2>
+  <ul>
+    <li>Nextcloud τρέχει στη διεύθυνση: <strong>https://192.168.2.46</strong></li>
+    <li>Χρησιμοποιείται HTTPS με self-signed πιστοποιητικό</li>
+    <li>Η βάση δεδομένων MySQL λειτουργεί σωστά</li>
+    <li>Όλα τα σφάλματα έχουν επιλυθεί</li>
+    <li>Το σύστημα είναι έτοιμο για προσωπική χρήση</li>
+  </ul>
+</div>
+
+<div class="signature">
+  <p><strong>Group:</strong><br>
+  Andreas<br>
+  Marinos efstathiou, Andreas kervnos, Ilias<br>
+  <small>Ημερομηνία: 14 Ιανουαρίου 2026</small></p>
+</div>
+
+</body>
+</html>
